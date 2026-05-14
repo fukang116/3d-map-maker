@@ -96,9 +96,10 @@ export async function getChildRegions(adcode) {
  * @returns {'country' | 'province' | 'city' | 'county'}
  */
 export function getAdminLevel(adcode) {
-  if (adcode === '100000') return 'country';
-  if (adcode.endsWith('0000')) return 'province';
-  if (adcode.endsWith('00')) return 'city';
+  const code = String(adcode);
+  if (code === '100000') return 'country';
+  if (code.endsWith('0000')) return 'province';
+  if (code.endsWith('00')) return 'city';
   return 'county';
 }
 
@@ -108,11 +109,12 @@ export function getAdminLevel(adcode) {
  * @returns {string | null}
  */
 export function getParentAdcode(adcode) {
-  if (adcode === '100000') return null;
-  const level = getAdminLevel(adcode);
+  const code = String(adcode);
+  if (code === '100000') return null;
+  const level = getAdminLevel(code);
   if (level === 'province') return '100000';
-  if (level === 'city') return adcode.slice(0, 2) + '0000';
-  if (level === 'county') return adcode.slice(0, 4) + '00';
+  if (level === 'city') return code.slice(0, 2) + '0000';
+  if (level === 'county') return code.slice(0, 4) + '00';
   return null;
 }
 
@@ -122,7 +124,7 @@ export function getParentAdcode(adcode) {
  * @returns {boolean}
  */
 export function hasChildren(adcode) {
-  const level = getAdminLevel(adcode);
+  const level = getAdminLevel(String(adcode));
   return level !== 'county';
 }
 
