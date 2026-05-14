@@ -81,10 +81,11 @@ export default function MapCanvas({ canvasRef }) {
     loadMap,
   } = useMapStore();
 
-  // Initial load
+  // Initial load - only once on mount
   useEffect(() => {
     loadMap('100000');
-  }, [loadMap]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Reset camera when map changes
   useEffect(() => {

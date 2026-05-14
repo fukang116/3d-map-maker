@@ -17,6 +17,7 @@ export async function fetchGeoJSON(adcode, full = true) {
   const cacheKey = `${adcode}_${full ? 'full' : 'simple'}`;
   
   if (geoCache.has(cacheKey)) {
+    console.log('[GeoService] Cache hit:', cacheKey);
     return geoCache.get(cacheKey);
   }
   
@@ -24,16 +25,20 @@ export async function fetchGeoJSON(adcode, full = true) {
     ? `${BASE_URL}/${adcode}_full.json`
     : `${BASE_URL}/${adcode}.json`;
   
+  console.log('[GeoService] Fetching:', url);
+  
   try {
     const response = await fetch(url);
+    console.log('[GeoService] Response:', response.status, response.ok);
     if (!response.ok) {
       throw new Error(`Failed to fetch GeoJSON: ${response.status}`);
     }
     const data = await response.json();
+    console.log('[GeoService] Loaded features:', data.features?.length || 0);
     geoCache.set(cacheKey, data);
     return data;
   } catch (error) {
-    console.error(`Error fetching GeoJSON for ${adcode}:`, error);
+    console.error(`[GeoService] Error fetching ${adcode}:`, error);
     throw error;
   }
 }
