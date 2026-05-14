@@ -1,5 +1,9 @@
-// GeoJSON data service - fetches province/city/county boundaries from Aliyun DataV
-const BASE_URL = 'https://geo.datav.aliyun.com/areas_v3/bound';
+// GeoJSON data service - fetches province/city/county boundaries
+// Primary: local files in /geo/
+// Fallback: Aliyun DataV API
+
+const LOCAL_BASE = '/geo';
+const REMOTE_BASE = 'https://geo.datav.aliyun.com/areas_v3/bound';
 
 // Cache for loaded GeoJSON data
 const geoCache = new Map();
@@ -21,20 +25,36 @@ export async function fetchGeoJSON(adcode, full = true) {
     return geoCache.get(cacheKey);
   }
   
-  const url = full 
-    ? `${BASE_URL}/${adcode}_full.json`
-    : `${BASE_URL}/${adcode}.json`;
+  const filename = full ? `${adcode}_full.json` : `${adcode}.json`;
   
-  console.log('[GeoService] Fetching:', url);
+  // Try local first
+  const localUrl = `${LOCAL_BASE}/${filename}`;
+  console.log('[GeoService] Trying local:', localUrl);
   
   try {
-    const response = await fetch(url);
-    console.log('[GeoService] Response:', response.status, response.ok);
+    const response = await fetch(localUrl);
+    if (response.ok) {
+      const data = await response.json();
+      console.log('[GeoService] Loaded from local, features:', data.features?.length || 0);
+      geoCache.set(cacheKey, data);
+      return data;
+    }
+  } catch (e) {
+    console.log('[GeoService] Local not available, trying remote...');
+  }
+  
+  // Fallback to remote
+  const remoteUrl = `${REMOTE_BASE}/${filename}`;
+  console.log('[GeoService] Trying remote:', remoteUrl);
+  
+  try {
+    const response = await fetch(remoteUrl);
+    console.log('[GeoService] Remote response:', response.status);
     if (!response.ok) {
       throw new Error(`Failed to fetch GeoJSON: ${response.status}`);
     }
     const data = await response.json();
-    console.log('[GeoService] Loaded features:', data.features?.length || 0);
+    console.log('[GeoService] Loaded from remote, features:', data.features?.length || 0);
     geoCache.set(cacheKey, data);
     return data;
   } catch (error) {
@@ -44,9 +64,9 @@ export async function fetchGeoJSON(adcode, full = true) {
 }
 
 /**
- * Get children regions for a given adcode
+ * Get child regions for a given adcode
  * @param {string} adcode 
- * @returns {Promise<Array<{name: string, adcode: string}>>}
+ * @returns {Promise<Array<{adcode: string, name: string}>>}
  */
 export async function getChildRegions(adcode) {
   if (hierarchyCache.has(adcode)) {
@@ -54,23 +74,24 @@ export async function getChildRegions(adcode) {
   }
   
   try {
-    const data = await fetchGeoJSON(adcode, true);
-    const children = data.features.map(f => ({
-      name: f.properties.name,
-      adcode: String(f.properties.adcode),
-      center: f.properties.center,
-      centroid: f.properties.centroid,
-      level: f.properties.level
-    }));
+    const geoData = await fetchGeoJSON(adcode, true);
+    const children = geoData.features
+      .map(f => ({
+        adcode: String(f.properties?.adcode || ''),
+        name: f.properties?.name || '',
+      }))
+      .filter(c => c.adcode && c.name);
+    
     hierarchyCache.set(adcode, children);
     return children;
-  } catch {
+  } catch (error) {
+    console.error(`Error getting child regions for ${adcode}:`, error);
     return [];
   }
 }
 
 /**
- * Determine the administrative level from adcode
+ * Get admin level from adcode
  * @param {string} adcode 
  * @returns {'country' | 'province' | 'city' | 'county'}
  */
