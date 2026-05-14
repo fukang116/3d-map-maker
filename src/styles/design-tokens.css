@@ -1,0 +1,137 @@
+/**
+ * Design System: 3D Map Maker
+ * Aesthetic Direction: Retro-Futuristic
+ * 
+ * Color Palette:
+ * - Primary: Deep space navy (#0a0e1a)
+ * - Surface: Midnight panels (#111827, #1a2744)
+ * - Accent: Electric cyan (#19fbed)
+ * - Secondary accent: Amber warning (#f59e0b)
+ * - Text: Cool white (#e0e6ed)
+ * 
+ * Typography:
+ * - Display: Space Grotesk (allowed here - fits sci-fi aesthetic)
+ * - Body: Inter (as label/data font only)
+ * 
+ * Motion: Expressive - smooth transforms with cubic-bezier easing
+ */
+
+:root {
+  /* === Color Tokens === */
+  --color-bg: #0a0e1a;
+  --color-bg-alt: #070b14;
+  --color-surface: #111827;
+  --color-surface-2: #1a2744;
+  --color-surface-3: #243352;
+  --color-surface-hover: #1e3a5f;
+  
+  --color-text: #e0e6ed;
+  --color-text-muted: #6b7b8f;
+  --color-text-dim: #4a5568;
+  
+  --color-accent: #19fbed;
+  --color-accent-glow: rgba(25, 251, 237, 0.15);
+  --color-accent-dim: #0ea5a0;
+  --color-accent-2: #f59e0b;
+  --color-accent-3: #8b5cf6;
+  
+  --color-border: #1e293b;
+  --color-border-focus: var(--color-accent);
+  
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  
+  /* === Map Color Presets === */
+  --map-preset-cyber-start: #0ea5e9;
+  --map-preset-cyber-end: #06b6d4;
+  --map-preset-sunset-start: #f97316;
+  --map-preset-sunset-end: #eab308;
+  --map-preset-forest-start: #059669;
+  --map-preset-forest-end: #84cc16;
+  --map-preset-royal-start: #7c3aed;
+  --map-preset-royal-end: #a855f7;
+  --map-preset-ocean-start: #0284c7;
+  --map-preset-ocean-end: #0891b2;
+  --map-preset-rose-start: #e11d48;
+  --map-preset-rose-end: #f472b6;
+  
+  /* === Typography === */
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.75;
+  
+  --tracking-tight: -0.025em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.05em;
+  
+  /* === Spacing Scale (8px base) === */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+  
+  /* === Border Radius === */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+  
+  /* === Shadows === */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-glow: 0 0 20px var(--color-accent-glow);
+  --shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+  
+  /* === Transitions === */
+  --ease-out: cubic-bezier(0.0, 0.0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0.0, 1, 1);
+  --ease-in-out: cubic-bezier(0.4, 0.0, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+  --duration-slower: 600ms;
+  
+  /* === Z-Index Scale === */
+  --z-base: 0;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  
+  /* === Layout === */
+  --sidebar-width: 320px;
+  --header-height: 60px;
+}
+
+/* === Reduced Motion === */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
