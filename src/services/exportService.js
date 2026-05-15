@@ -27,15 +27,64 @@ export function exportPNG(canvas, filename = 'map', scale = 2) {
 }
 
 /**
- * Export map as SVG
+ * Export current 3D view as SVG with embedded image
+ * This preserves the exact camera angle from the canvas
+ * @param {HTMLCanvasElement} canvas - Three.js renderer canvas  
+ * @param {Object} options - Export options
+ */
+export function exportSVGFromCanvas(canvas, options = {}) {
+  const {
+    filename = 'map',
+    scale = 2,
+  } = options;
+
+  // Create high-res canvas
+  const scaledCanvas = document.createElement('canvas');
+  const ctx = scaledCanvas.getContext('2d');
+  
+  const width = canvas.width * scale;
+  const height = canvas.height * scale;
+  
+  scaledCanvas.width = width;
+  scaledCanvas.height = height;
+  
+  ctx.scale(scale, scale);
+  ctx.drawImage(canvas, 0, 0);
+  
+  // Convert to base64 PNG
+  const dataUrl = scaledCanvas.toDataURL('image/png', 1.0);
+  
+  // Build SVG with embedded image
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" 
+     xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="${width}" 
+     height="${height}" 
+     viewBox="0 0 ${width} ${height}">
+  <title>3D Map Export</title>
+  <image 
+    width="${width}" 
+    height="${height}" 
+    xlink:href="${dataUrl}"
+    preserveAspectRatio="xMidYMid slice"
+  />
+</svg>`;
+
+  // Save as file
+  const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+  saveAs(blob, `${filename}.svg`);
+}
+
+/**
+ * Export map as pure vector SVG (2D top-down view)
  * @param {Object} mapData - Map geometry data
  * @param {Object} options - Export options
  */
-export function exportSVG(mapData, options = {}) {
+export function exportSVG2D(mapData, options = {}) {
   const {
     width = 1200,
     height = 900,
-    filename = 'map',
+    filename = 'map-2d',
     backgroundColor = '#0a0e1a',
     strokeColor = '#1e293b',
     strokeWidth = 0.5,
@@ -141,6 +190,9 @@ ${paths}
   const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
   saveAs(blob, `${filename}.svg`);
 }
+
+// Alias for backward compatibility
+export const exportSVG = exportSVGFromCanvas;
 
 /**
  * Get current timestamp for filename

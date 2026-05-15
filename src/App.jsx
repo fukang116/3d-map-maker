@@ -2,12 +2,12 @@ import React, { useRef, useCallback } from 'react';
 import Sidebar from './components/Sidebar';
 import MapCanvas from './components/MapCanvas';
 import useMapStore from './store/mapStore';
-import { exportPNG, exportSVG, getTimestamp } from './services/exportService';
+import { exportPNG, exportSVGFromCanvas, getTimestamp } from './services/exportService';
 import './styles/global.css';
 
 function App() {
   const canvasRef = useRef();
-  const { geoData, currentName, settings } = useMapStore();
+  const { currentName } = useMapStore();
 
   const handleExportPNG = useCallback(() => {
     if (canvasRef.current) {
@@ -20,16 +20,14 @@ function App() {
   }, [currentName]);
 
   const handleExportSVG = useCallback(() => {
-    if (geoData) {
-      const filename = `${currentName}_${getTimestamp()}`;
-      exportSVG(geoData, {
-        filename,
-        backgroundColor: settings.backgroundColor,
-        colorStart: settings.colorStart,
-        colorEnd: settings.colorEnd,
-      });
+    if (canvasRef.current) {
+      const canvas = canvasRef.current.querySelector('canvas');
+      if (canvas) {
+        const filename = `${currentName}_${getTimestamp()}`;
+        exportSVGFromCanvas(canvas, { filename, scale: 2 });
+      }
     }
-  }, [geoData, currentName, settings]);
+  }, [currentName]);
 
   return (
     <div className="app">
